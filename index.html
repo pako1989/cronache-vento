@@ -582,7 +582,7 @@ const MAPS={
   santuario_celeste:{name:'Santuario del Vento Celeste',bg:'festa',dark:.2,enc:[['vento','vento'],['sicario','sicario']],build(){const g=grid(36,26,'~');
     R(g,4,4,28,18,'v');R(g,6,6,24,14,'.');S(g,18,10,'G');S(g,18,14,'C');S(g,14,10,'L');S(g,22,10,'L');
     scatter(g,'Y','.',10,3);return g},
-    npcs:[{id:'custode',x:18,y:8,dir:0,lk:'ombra',name:'Guardiano Celeste',cond:()=>true,talk:async()=>{await say(null,'Un'eco dal passato: «Chi porta la luce può passare».')}}],
+    npcs:[{id:'custode',x:18,y:8,dir:0,lk:'ombra',name:'Guardiano Celeste',cond:()=>true,talk:async()=>{await say(null,'Un\'eco dal passato: «Chi porta la luce può passare».')}}],
     onStep:{'18,24':async()=>{await goMap('isola_sussiri',20,6,3)}}
   },
  palazzo:{name:'Palazzo del Duca',bg:'festa',dark:.45,build(){const g=grid(40,30,'.');
