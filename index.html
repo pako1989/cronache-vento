@@ -542,6 +542,7 @@ const FOES={
  cardo:{n:'Cardo il Giardiniere',sh:6,weak:['botta','vento'],lk:'cardo',hp:470,atk:21,def:12,spd:12,exp:320,gold:120,boss:1,skill:{n:'Potatura',all:.85,ch:.33}},
  scelta:{n:'Guardia scelta',sh:3,weak:['botta'],lk:'guard',hp:46,atk:13,def:9,spd:9,exp:18,gold:10},
  pipistrello:{n:'Pipistrello',sh:1,weak:['pugnale','vento'],beast:'pipi',hp:22,atk:11,def:4,spd:17,exp:9,gold:3},
+ sussurro:{n:'Sussurro',sh:6,weak:['vento','spada'],lk:'ombra',hp:700,atk:22,def:12,spd:13,exp:500,gold:0,boss:1},
  frana:{n:'Frana viva',sh:3,weak:['botta','vento'],beast:'frana',hp:62,atk:14,def:12,spd:4,exp:20,gold:8},
  cacciatore:{n:'Cacciatore di taglie',sh:2,weak:['spada','pugnale'],lk:'cacc',hp:48,atk:14,def:9,spd:10,exp:18,gold:14},
  minatore:{n:'Tito il minatore',sh:3,weak:['pugnale'],lk:'tito',hp:70,atk:12,def:10,spd:6,exp:15,gold:0},
@@ -1716,8 +1717,6 @@ async function startCap8(){if(G.flags.cap8)return;G.flags.cap8=1;G.chapter='Capi
    await narr('Ortensia viene portata al Consiglio. Ascoltano, senza interrompere, per tre ore. Alla fine nessuno ha dubbi: ha torto. Nessuno ha dubbi nemmeno che avesse una ragione.');G.flags.ending='consiglio';await epilogo('consiglio');await narr('FINALE: IL CONSIGLIO DELLE STELLE\n\nIl miglior finale possibile. Non il più facile.')}
   G.flags.cap8end=1;G.flags.finished=1;saveGame();await narr('FINE\n\nGrazie per aver giocato Cronache del Vento.\nLa partita è salvata: puoi continuare a esplorare la valle.');G.flags.noEnc=0}
 
-async function startCap9(){if(G.flags.cap9)return;G.flags.cap9=1;G.chapter='Capitolo 9: L\'Isola dei Sussiri';await fadeOut(600);await narr('CAPITOLO 9\nL\'Isola dei Sussiri');G.map='isola_sussiri';loadMap('isola_sussiri');placePlayer(20,28,0);await fadeIn(600);await say('bruno','Un\'isola che non segna sulle carte vecchie. Il vento qui profuma di cristallo e di pioggia lontana.');saveGame()}
-async function startCap10(){if(G.flags.cap10)return;G.flags.cap10=1;G.chapter='Capitolo 10: Il Santuario Celeste';await fadeOut(600);await narr('CAPITOLO 10\nIl Santuario del Vento Celeste');G.map='santuario_celeste';loadMap('santuario_celeste');placePlayer(18,22,0);await fadeIn(600);await say('viola','Il Santuario. Da qui il vento ha origine, e qui trova riposo.');saveGame()}
 
 const MINORI=[
  ['tessa',6,'Tessa','Tessa la Pescatrice',2,0,'Una rete per i pesci, una per i bugiardi. Entrambe tengono.','Se serve un\'esca, ho un cugino.'],
@@ -1829,7 +1828,7 @@ const PERS={
 };
 function applyPers(){for(const k in PERS){if(G&&G.flags&&G.flags['pers_'+k]&&CH[k]&&CH[k].skills&&!CH[k].skills.includes(PERS[k].sk))CH[k].skills.push(PERS[k].sk)}}
 function persDisp(){return Object.keys(PERS).filter(k=>G.stars.includes(k)&&G.flags.cap6end&&!G.flags['pers_'+k])}
-async function locanda(){const np=persDisp().length;const NP=!!G.flags.ending;const c=await ask('Locanda del Vento',['Nuovi arrivi','Storie personali ('+np+')','Sfida ai rigori','Duelli tra Stelle','Restauri della fortezza','Arena','Capitoli delle Stelle'].concat(NP?['Sfide segrete','Carovana','Nuovo viaggio+']:[]).concat(['Esci']));if(c===0)return locandaArrivi();if(c===2)return rigori();if(c===3)return duelli();if(c===4)return restauri();if(c===5)return arena();if(c===6)return menuStelleCap();if(NP&&c===7)return segrete();if(NP&&c===8)return carovana();if(NP&&c===9)return ngPlus();if(c>=(NP?10:7))return;if(c===1){if(!np)return say('rosaspina',G.flags.cap6end?'Nessuno ha niente da raccontarti, per ora.':'Le storie vengono fuori dopo l\'assedio. Aspetta.');
+async function locanda(){const np=persDisp().length;const NP=!!G.flags.ending;const c=await ask('Locanda del Vento',['Nuovi arrivi','Storie personali ('+np+')','Sfida ai rigori','Duelli tra Stelle','Restauri della fortezza','Arena','Capitoli delle Stelle'].concat(NP?['Racconti del dopo','Sfide segrete','Carovana','Nuovo viaggio+']:[]).concat(['Esci']));if(c===0)return locandaArrivi();if(c===2)return rigori();if(c===3)return duelli();if(c===4)return restauri();if(c===5)return arena();if(c===6)return menuStelleCap();if(NP&&c===7)return racconti();if(NP&&c===8)return segrete();if(NP&&c===9)return carovana();if(NP&&c===10)return ngPlus();if(c>=(NP?11:7))return;if(c===1){if(!np)return say('rosaspina',G.flags.cap6end?'Nessuno ha niente da raccontarti, per ora.':'Le storie vengono fuori dopo l\'assedio. Aspetta.');
   const av=persDisp();const k=await list('Storie personali',av.map(x=>({l:CH[x].name,r:PERS[x].t})).concat([{l:'Indietro'}]),{w:220});if(k<0||k===av.length)return;const id=av[k];await PERS[id].run();
   G.flags['pers_'+id]=1;applyPers();await heart(id,2);await toast(CH[id].name+' impara: '+SK[PERS[id].sk].n);saveGame()}}
 
@@ -1961,6 +1960,204 @@ const STCAP=[
   await say('irene','...Padre. Ha qualcosa di mio padre. Lo scopro io, da sola. Prima o poi.');
   G.flags.st_irene=1;await heart('irene',2);G.gold+=140;addItem('piuma',1);G.fama=(G.fama||0)+1;await toast('Irene: +2 legame, 140 fiorini, 1 Piuma');saveGame()})}];
 async function menuStelleCap(){while(true){const rows=STCAP.map(c=>({l:c.n,r:G.flags['st_'+c.id]?'Completato':c.need()?'Disponibile':'Chiuso',d:c.need()?'Giochi la Stella, non '+G.hero.name+'.':'Serve il capitolo '+(c.id==='nina'?'4':'5')+' e avere reclutato la Stella.'}));rows.push({l:'Indietro'});const k=await list('Capitoli delle Stelle',rows,{w:240,rows:5});if(k<0||k===STCAP.length)return;const c=STCAP[k];if(!c.need()){await say('rosaspina','Non ancora. Si aprono con la storia: vai avanti, e le Stelle ti racconteranno.');continue}if(G.flags['st_'+c.id]){const a=await ask('Rigiocarlo? Premi solo una volta.',['Sì','No']);if(a!==0)continue}await c.run();return}}
+/* ===== RACCONTI DEL DOPO: CAP. 9 + PREQUEL ===== */
+async function trip(fn){const km=G.map,kx=G.x,ky=G.y,kd=G.dir;try{await fadeOut(500);await fn()}finally{await goMap(km,kx,ky,kd)}}
+async function startCap9(){
+ const F=G.flags,E=F.ending;
+ await trip(async()=>{
+  G.map='borgo';loadMap('borgo');placePlayer(21,31,3);await fadeIn(500);
+  G.chapter="Capitolo 9: Dopo il Sigillo";
+  await narr("CAPITOLO 9\nDopo il Sigillo");
+  if(E==="spezza")await narr("Un anno dopo. Il Sigillo è tre pezzi di pietra nei cassetti di tre persone diverse. Le lanterne della valle si accendono da sole, e nessuno sa più dire se è un miracolo o una perdita di tempo.");
+  else if(E==="duca")await narr("Un anno dopo. La valle prospera, i ponti reggono, le tasse sono giuste. Ogni notte una lanterna del palazzo si spegne da sola. Il cuoco ha smesso di sostituirla: dice che è una questione di rispetto.");
+  else await narr("Un anno dopo. Il Consiglio delle Stelle si riunisce il primo del mese. Ha già litigato su tre ponti, due tasse e un cane. Il cane ha vinto.");
+  await say("nina","Eccoti. Sei in ritardo di un anno. Ti avevamo tenuto un posto a tavola, ma Bruno l'ha mangiato.");
+  await say("bruno","Il posto era vuoto. Una zuppa si offende, a vedere una sedia vuota.");
+  await say("viola","Il vento è cambiato. Non nel tempo: nel modo. Prima ti spingeva. Adesso ti chiama per nome. Da una settimana pronuncia il tuo.");
+  await say("leo","Il mio nome. Il vento sa il mio nome.");
+  await say("viola","Sa anche com'è finita. Per questo ti chiama dove non c'è più niente da salvare, ma c'è ancora qualcosa da dire.");
+  await narr("Una ragazza con la maschera spezzata aspetta fuori dalla locanda. Tiene in mano un fazzoletto di seta, bianco con un bordo grigio.");
+  const mt=!!F.st_irene;
+  await say("marta",mt?"Leo. Sono Marta, adesso. Sabbia l'ho lasciata a un'osteria, con il conto da pagare.":"Leo Moretti. Non mi conosci: ero un'Ombra. Ho smesso. Ho tenuto questo.",{name:mt?"Marta":"Ex Ombra"});
+  await say("marta","Era nella tasca di Irene, la notte della tempesta. Dentro, una riga. Non l'ho aperto. Non per scrupolo: per paura.",{name:mt?"Marta":"Ex Ombra"});
+  const a=await ask("Apri il fazzoletto?",["Lo apri qui, davanti a tutti","Lo apri da solo, di notte","Lo dai a Bruno perché lo legga"]);
+  if(a===0)await narr("Il tessuto cade aperto. Un solo rigo, a punto croce: «Non odiate mio padre. Era l'unico a non sapere perché lo odiavano.»");
+  else if(a===1)await narr("Di notte, sulle mura della fortezza, il fazzoletto si apre al vento. Un solo rigo, a punto croce: «Non odiate mio padre. Era l'unico a non sapere perché lo odiavano.»");
+  else{await say("bruno","Io leggo i morti dalle lapidi, figliolo. Con i fazzoletti sono lento.");await narr("Bruno lo legge. Poi lo restituisce senza parlare. Un solo rigo, a punto croce: «Non odiate mio padre. Era l'unico a non sapere perché lo odiavano.»")}
+  if(F.tancSurv)await say("tancredi","Mi ha lasciato un fazzoletto. L'ho appeso nel cortile. Il vento lo asciuga ogni mattina e io lo guardo asciugarsi.",{name:"Tancredi"});
+  else await narr("Nessuno ha avuto cuore di portarlo a Tancredi. Il fazzoletto resta nella tasca di Leo, accanto a un biglietto di Elena che non ha mai capito del tutto.");
+  await narr("La sera, la torre. Ortensia non ha mai chiesto niente, in tutto questo tempo.");
+  if(E==="consiglio"){await say("ortensia","Processata, condannata, e curata di un'otite. Il Consiglio è più civile di me. Che peccato.",{name:"Ortensia"});}
+  else if(E==="duca"){await say("ortensia","Consigliera di corte. Sei un uomo crudele, Leo. Mi hai dato il lavoro che volevo e lo stipendio che meritavo.",{name:"Ortensia"});}
+  else{await say("ortensia","Libera, con una lanterna in tasca e nessuno da incolpare. Mi manca perfino il rancore, Leo. Rende le giornate lunghe.",{name:"Ortensia"});}
+  await say("ortensia","Il vento ti ha chiamato per nome. Non rispondere subito. Quando una cosa ti chiama dopo un anno, o vuole qualcosa o ha finito il resto.",{name:"Ortensia"});
+ });
+ /* isola */
+ await trip(async()=>{
+  G.map="isola_sussiri";loadMap("isola_sussiri");placePlayer(20,20,3);await fadeIn(600);
+  await narr("A est, dove le carte vecchie hanno solo una macchia, c'è un'isola. Gli abitanti dei porti la chiamano «Isola dei Sussiri»: i sospiri del vento, dicono, vanno a morire lì.");
+  await say("zefiro","Benvenuto. Nessuno arriva qui per caso. Chi arriva per sbaglio, resta: sbaglia due volte.",{name:"Zefiro il Viandante"});
+  await say("zefiro","Il vento non è morto, ragazzo. Ha solo cambiato mestiere. Una volta serviva i Custodi. Adesso serve a ricordare.",{name:"Zefiro il Viandante"});
+  await say("viola","Zefiro. Il Viandante. Mio padre lo nominava per spaventarmi: «Se non mangi, arriva quello che cammina».");
+  await say("zefiro","Mangia, allora. Io ho camminato.",{name:"Zefiro il Viandante"});
+  await narr("L'aria si fa densa. Dal centro dell'isola sale un lamento senza bocca. Una forma di vento e di cenere, con la faccia di nessuno e le mani di tutti.");
+  await say("ombra","Chi porta la luce nel sangue? Chi ha scelto? Chi ha deciso per noi?",{name:"Sussurro"});
+  const q=await ask("Cosa rispondi al Sussurro?",["«Sono io. Ho scelto io.»","«Non potevo scegliere da solo.»","«Che domanda sbagliata.»"]);
+  if(q===0)await say("ombra","Coraggio, allora. Il coraggio è il modo educato di non avere paura.",{name:"Sussurro"});
+  else if(q===1)await say("ombra","Onesto. È una virtù che non ho mai visto salvare nessuno.",{name:"Sussurro"});
+  else await say("ombra","Rispondi alle domande con altre domande. Come i Duchi.",{name:"Sussurro"});
+  const r=await battle(["sussurro"],{bg:"bosco",boss:1});
+  await narr("Il Sussurro si disfa in mille sospiri. Per un istante ognuno dice una parola. Sono sette. Una la capisci.");
+  await say("ombra","«Fiorenzo».",{name:"Un sospiro"});
+  await say("zefiro","Una delle sette lanterne. Non chiedermi quale. Se vuoi saperlo, lo trovi nel punto in cui il vento si è fermato la notte della fortezza.",{name:"Zefiro il Viandante"});
+  await narr("Zefiro ti consegna una piccola lanterna di vetro soffiato. Dentro, una fiamma che non scalda. Che ricorda.");
+  G.flags.cap9=1;G.flags.lanternaZefiro=1;addItem("tonico",3);G.gold+=300;G.fama=(G.fama||0)+2;await heart("viola",1);await toast("Cap. 9: Lanterna dei ricordi, 3 Toni, 300 fiorini");
+  saveGame();
+ });
+ await narr("Dalla lanterna, la notte stessa. Pochi passi nella fortezza, e la lanterna comincia a mormorare. Dice: «Sala delle Sette Lanterne. Quando sei pronto».");
+}
+async function prequel(){
+ const F=G.flags;
+ const L=[
+  {k:"corrado",n:"Lanterna di Corrado",d:"il Fabbro dei Serrami"},
+  {k:"teodora",n:"Lanterna di Teodora",d:"la Custode dei Conti"},
+  {k:"fiorenzo",n:"Lanterna di Fiorenzo",d:"l'Apprendista"},
+  {k:"beatrice",n:"Lanterna di Beatrice",d:"la Sorda"},
+  {k:"anselmo",n:"Lanterna di Anselmo",d:"il Vecchio"},
+  {k:"lisa",n:"Lanterna di Lisa",d:"dei Corvi"},
+  {k:"senza",n:"La settima lanterna",d:"senza nome"}];
+ F.pq=F.pq||{};
+ await trip(async()=>{
+  G.map="fortezza";loadMap("fortezza");placePlayer(20,27,3);await fadeIn(500);
+  await narr("LA NOTTE DELLE SETTE LANTERNE\nAntefatto");
+  await narr("La Sala delle Sette Lanterne. Sette appigli di ferro nel muro, sette lanterne spente. Basta toccarne una perché la fortezza si ricordi.");
+  await narr("Quello che vedi è la notte stessa. Non puoi cambiarla. Puoi solo scegliere cosa dire, mentre accade. Tu hai gli occhi di Elena, e la sua voce.");
+  const done=()=>L.filter(l=>F.pq[l.k]).length;
+  while(done()<7){
+   const rows=L.map((l,i)=>({l:l.n,r:F.pq[l.k]?"Accesa":(l.k==="senza"&&done()<6?"???":"Spenta"),d:l.k==="senza"&&done()<6?"Si accende per ultima.":"Custode: "+l.d}));rows.push({l:"Esci"});
+   const k=await list("Sala delle Sette Lanterne ("+done()+"/7)",rows,{w:240,rows:5});
+   if(k<0||k===7)return;
+   const l=L[k];if(F.pq[l.k])continue;if(l.k==="senza"&&done()<6){await narr("La lanterna resta spenta. Qualcosa, dietro, aspetta che le altre abbiano parlato.");continue}
+   await pqScene(l.k);F.pq[l.k]=1;saveGame();
+  }
+  await pqFinale();
+ });
+}
+async function pqScene(k){
+ const E=(t)=>say("leo",t,{name:"Elena"});
+ if(k==="corrado"){
+  await narr("Un'officina all'ultimo piano. Odore di ferro caldo e di lenticchie bruciate. Un uomo massiccio gira una chiave in una serratura grande come una porta.");
+  await say("ilario","Elena. Guarda. Il lucchetto del Sigillo. Non lo scassina nessuno. Nemmeno io, che l'ho fatto: l'ho dimenticato apposta.",{name:"Mastro Corrado"});
+  await E("Corrado, hai dimenticato come si apre la serratura che hai fatto?");
+  await say("ilario","Dimenticato è una parola grossa. Ho chiesto a mia moglie di farmi bere. Funziona sempre.",{name:"Mastro Corrado"});
+  const a=await ask("Cosa gli dici?",["«Sei un genio ubriaco.»","«Non bere stasera.»","«Se arrivano, brucia tutto.»"]);
+  if(a===0)await say("ilario","Genio e ubriaco insieme. Ottimo curriculum per uno che chiude i sigilli.",{name:"Mastro Corrado"});
+  else if(a===1)await say("ilario","Stasera niente. Stasera si dorme col fiato corto e la mano sul martello.",{name:"Mastro Corrado"});
+  else await say("ilario","Brucio tutto, sì. Ma prima la zuppa, che è già pronta.",{name:"Mastro Corrado"});
+  await narr("La lanterna di Corrado si accende. Un ultimo suono: un martello che batte tre colpi. Poi niente.");
+ }else if(k==="teodora"){
+  await narr("L'archivio. Sette scrivanie, una sola occupata. Una donna in grigio spunta una lista con una penna che non perdona.");
+  await say("rosaspina","Elena. Il Duca ci deve undici anni di paga. Ho fatto il conto: duemilatrecento fiorini. Per fortuna i morti non fanno causa.",{name:"Teodora"});
+  await E("Non parlare così, Teodora.");
+  await say("rosaspina","Parlo così perché ho una penna e una faccia da contabile. La faccia da profetessa ce l'hai tu.",{name:"Teodora"});
+  await say("rosaspina","Stanotte sposto il registro dei Sette nel muro. Sotto il terzo mattone. Se non torno a prenderlo, lo prenderai tu, tra vent'anni, con un figlio in braccio e senza fiato.",{name:"Teodora"});
+  await narr("Teodora ti prende la mano e ci mette una chiave piccola. «Per i conti», dice. «Mi raccomando: non pagare nessuno.»");
+  await narr("La lanterna di Teodora si accende. Sul muro, il terzo mattone ha un segno a gesso. Piccolo, quasi un sorriso.");
+ }else if(k==="fiorenzo"){
+  await narr("Il cortile interno. Un ragazzo di diciannove anni lucida una lanterna, con troppa energia e con la lingua fuori.");
+  await say("viola","Elena! Posso fare il turno di guardia? Giuro che non mi addormento. Giuro anche sul pane, e io sul pane non giuro mai.",{name:"Fiorenzo"});
+  await E("Fiorenzo, stanotte non c'è bisogno di eroi.");
+  await say("viola","Non voglio fare l'eroe. Voglio fare quello che resta sveglio. È più utile e meno raccontato.",{name:"Fiorenzo"});
+  const a=await ask("Cosa fai?",["Gli dai il turno di guardia","Lo mandi a dormire","Gli dici la verità: «Stanotte moriamo»"]);
+  if(a===0)await say("viola","Grazie! Lo dirò ai miei nipoti. Se ne avrò. E se ne avranno anche loro, di nipoti.",{name:"Fiorenzo"});
+  else if(a===1)await say("viola","Va bene. Ma lascio la lanterna accesa. Se mi sveglio, voglio sapere dove sei.",{name:"Fiorenzo"});
+  else{await say("viola","...Lo sapevo. Sono stupido, non cieco. Posso restare comunque?",{name:"Fiorenzo"});await E("Resta. Ma per un'ora sola.")}
+  await narr("Fiorenzo posa la lanterna sul muro e corre via, con la sua ombra che tenta di stargli dietro. La lanterna si accende. Quando la ombra tornerà, non troverà nessuno.");
+ }else if(k==="beatrice"){
+  await narr("Il corridoio dei bastioni. Una donna anziana con l'orecchio sulla pietra, la mano aperta come per ascoltare l'acqua.");
+  await say("rosaspina","Elena. Sono in venti. Passo marziale, stivali nuovi. Quelli di un Duca che vuole sembrare in regola.",{name:"Beatrice la Sorda"});
+  await E("Beatrice, sei sorda dalla nascita. Come lo sai?");
+  await say("rosaspina","La pietra parla meglio degli uomini. E non mente: pesa ogni passo.",{name:"Beatrice la Sorda"});
+  await narr("Dal portone, un rumore secco. Stivali nuovi. Elmi lucidi. Una voce: «In nome del Duca».");
+  await say("rosaspina","Ecco. Sono venti. Ne fermiamo cinque? Io ne fermo tre. Tu gli altri due.",{name:"Beatrice la Sorda"});
+  await say("guard","In nome del Duca, aprite!",{name:"Capitano della scorta"});
+  const r=await battle(["guardia","guardia","scelta"],{bg:"carcere",mods:{hpMul:.8}});
+  await narr("Il corridoio resta in piedi. Ma Beatrice si siede, con la mano sulla pietra. «Non sento più niente», dice. E sorride, che è la cosa più scorretta che si possa fare.");
+  await narr("La sua lanterna si accende da sola.");
+ }else if(k==="anselmo"){
+  await narr("Il portone della fortezza, aperto di una spanna. Dall'altra parte, un uomo con un mantello ricamato e un sorriso da processione.");
+  await narr("Il Duca. Non lo chiamano per nome: non serve. Ha la voce di chi non ha mai alzato la voce.");
+  await say("viola","Custodi. Ho bisogno di entrare. Una formalità, un controllo, un parere.",{name:"Il Duca"});
+  await say("tancredi","Maestà. Stanotte non è giorno di formalità.",{name:"Anselmo il Vecchio"});
+  await say("viola","Anselmo. Vecchio amico. Sai che ti voglio bene.",{name:"Il Duca"});
+  await say("tancredi","Lo so. Per questo mi preoccupo.",{name:"Anselmo il Vecchio"});
+  const a=await ask("Cosa dici al Duca?",["«Entrate pure, Maestà. Ma solo voi.»","«Il portone resta chiuso.»","«Sapete già la risposta. Perché chiedete?»"]);
+  if(a===0)await say("viola","Solo io. Come no. Dietro di me ci sono solo amici, e le loro spade.",{name:"Il Duca"});
+  else if(a===1)await say("viola","Chiuso. Che bella parola, per chi non ha mai dovuto aspettare.",{name:"Il Duca"});
+  else await say("viola","Per rispetto. È l'ultimo gesto civile che ho in tasca.",{name:"Il Duca"});
+  await narr("Anselmo ti stringe la mano. «Il Sigillo», dice, «risponde al sangue del Duca. Se un giorno ne nascesse uno che non vuole regnare, fa' in modo che nessuno lo sappia.»");
+  await E("Anselmo. Cosa dici?");
+  await say("tancredi","Dico che sei incinta da un anno, Elena. Si vede. Il Duca no, ma lo sospetta.",{name:"Anselmo il Vecchio"});
+  await narr("La lanterna di Anselmo si accende, con il suono di una porta che si chiude da fuori.");
+ }else if(k==="lisa"){
+  await narr("La torre dei corvi. Duecento nidi, venti piume per metro quadro, e una ragazza con il becco di legno sulla fronte.");
+  await say("marta","Elena! Ho mandato tutti. Ogni corvo porta un nome in un'altra valle. Se ci cancellano qui, ci ricordano altrove.",{name:"Lisa dei Corvi"});
+  await E("Lisa, i corvi non ricordano i nomi.");
+  await say("marta","I corvi no. Ma le persone che li ricevono, sì. È una questione di cortesia.",{name:"Lisa dei Corvi"});
+  await narr("Sul davanzale, un corvo sbilenco. Non è partito. Ti guarda con un occhio solo.");
+  await say("marta","Questo è Scarto. Non vola bene. Ma conosce una strada, e non gli piace dirlo.",{name:"Lisa dei Corvi"});
+  await narr("Lisa ti affida un biglietto: un indirizzo a Pievalta e una parola in codice: «Pane». «La pronuncerà chi ti porterà in salvo.»");
+  await narr("La lanterna di Lisa si accende. Un corvo, lontano, grida una volta e non più.");
+ }else if(k==="senza"){
+  await narr("La settima lanterna è vuota. Non spenta: vuota. Le altre sei, accese, la guardano come si guarda un ospite che non ha mai avuto il coraggio di sedersi.");
+  await narr("Un uomo con la faccia bianca come un foglio, e un mantello senza stemma. Non ha nome. L'ha dato via.");
+  await say("ombra","Elena. Sono io. Sono quello che non c'è.",{name:"Il Custode Senza Nome"});
+  await E("Lo so. Non ti ricordo. Non so come ti chiami.");
+  await say("ombra","Esattamente. Il lucchetto di Corrado ha un difetto: pretende un nome. Ho dato il mio. Il Sigillo ora è chiuso a chiunque. Me compreso.",{name:"Il Custode Senza Nome"});
+  await E("Perché?");
+  await say("ombra","Perché qualcuno doveva. E tutti gli altri avevano già qualcuno da ricordare.",{name:"Il Custode Senza Nome"});
+  const a=await ask("Cosa gli dici?",["«Ti ricorderò. Ti cercherò un nome.»","«Grazie.»","«È la cosa più stupida e più bella che abbia mai sentito.»"]);
+  if(a===0)await say("ombra","Allora ne avrò due: quello che mi darai e quello che mi toglierà il vento. Basta uno solo.",{name:"Il Custode Senza Nome"});
+  else if(a===1)await say("ombra","Prego. Si dice così, a quanto ricordo.",{name:"Il Custode Senza Nome"});
+  else await say("ombra","Entrambe, sì. È la mia specialità.",{name:"Il Custode Senza Nome"});
+  await narr("La settima lanterna non si accende. Si riempie. Un chiarore tenue, verde come una promessa, che non ha mai avuto un nome.");
+ }
+}
+async function pqFinale(){
+ const F=G.flags;
+ await narr("Tutte e sette le lanterne ardono. Il suono del portone che cede. Passi pesanti, corridoio dopo corridoio.");
+ await narr("Elena è nella Sala. Sola. Con una cesta di lavanderia accanto al muro, e dentro, un neonato che dorme con i pugni stretti.");
+ await narr("Un soldato giovane entra, con la spada sguainata e le mani che tremano. Ha la faccia ancora da ragazzo. Non ha ancora imparato a odiare.");
+ await say("bruno","Custode. Ho l'ordine di... non riesco a dirlo. Ho l'ordine.",{name:"Bruno"});
+ await say("leo","Non hai bisogno di dirlo. Lo so cosa devi fare.",{name:"Elena"});
+ await say("bruno","Non voglio. Dimmi che c'è un altro modo.",{name:"Bruno"});
+ await say("leo","C'è. Ma non è per te. È per quella cesta.",{name:"Elena"});
+ const a=await ask("Cosa chiedi a Bruno?",["«Porta via il bambino. Lontano.»","«Ricordami. E fallo bene.»","«Non guardarmi mentre lo fai.»"]);
+ if(a===0)await say("bruno","Dove?",{name:"Bruno"});
+ else if(a===1)await say("bruno","Ti ricorderò. Ogni giorno. Ogni giorno, forse con una zuppa.",{name:"Bruno"});
+ else await say("bruno","Non guardo. Non guardo.",{name:"Bruno"});
+ await say("leo","A Pievalta. C'è un fornaio, e una parola: «Pane». Dici questa, ti aprono.",{name:"Elena"});
+ await say("bruno","«Pane». ...Lo ripeterò ogni mattina, finché non servirà più a niente.",{name:"Bruno"});
+ await narr("Nessuno saprà mai com'è andata, quella notte, nell'ultima stanza. Un soldato esce con una cesta. Una Custode resta con una lanterna accesa.");
+ await narr("Le sette lanterne si spengono, una dopo l'altra. Poi, nel buio, una sola luce piccola, nel punto in cui ti trovi. La tua.");
+ await say("bruno","Hai visto, vero? Quella notte. Non ho mai trovato il coraggio di dirtelo. Perdonami se l'ho dovuto fare così.");
+ await say("leo","Bruno. Eri un ragazzo. Mi hai portato a casa.");
+ await say("bruno","Ti ho portato in una cesta. Con un pezzo di pane. È stata la mia prima ricetta.");
+ await narr("FINE DELL'ANTEFATTO\n\nLe sette lanterne ardono insieme. Per chi le ricorda, non si spengono più.");
+ F.prequel=1;await heart("bruno",2);G.gold+=250;G.fama=(G.fama||0)+2;addItem("tonico",2);addItem("fiasca",2);await toast("Antefatto: Bruno +2 legame, 250 fiorini, 2 Toni, 2 Fiasche");
+ saveGame();
+}
+async function racconti(){
+ while(true){
+  const c9=!!G.flags.cap9,pq=!!G.flags.prequel,pp=G.flags.pq?Object.keys(G.flags.pq).length:0;
+  const rows=[{l:"Cap. 9: Dopo il Sigillo",r:c9?"Completato":"Nuovo",d:"Un anno dopo. Il vento chiama per nome."},{l:"La Notte delle Sette Lanterne",r:pq?"Completato":pp?pp+"/7":"Nuovo",d:"Antefatto. Si gioca con gli occhi di Elena."},{l:"Indietro"}];
+  const k=await list("Racconti del dopo",rows,{w:240,rows:3});
+  if(k<0||k===2)return;
+  if(k===0){if(c9){const a=await ask("Rigiocarlo?",["Sì","No"]);if(a!==0)continue}return startCap9()}
+  if(k===1){if(pq){const a=await ask("Rigiocarlo?",["Sì","No"]);if(a!==0)continue;G.flags.pq={}}return prequel()}
+ }
+}
+
 /* ===== SFIDE SEGRETE ===== */
 const SECB=[
  {k:'custode',n:'Il Custode Senza Nome',lk:'ombra',need:()=>ecoCount()>=14,hint:'Ascolta tutti i 14 echi.',w:['spada','botta'],mul:1.0,pre:['Una figura fra le lanterne spente. Non ha volto: ha solo la tua stessa postura.','«Hai ascoltato tutti gli echi. Ora ascolta me: ero uno dei Sette. Il vento mi ha dimenticato. Tu no.»'],post:'«Ricordami. Basta questo. Ricordami per intero.»',sk:{n:'Silenzio dei Sette',ch:.35}},
@@ -2139,7 +2336,7 @@ function drawTitle(){const t=T;const gr=ctx.createLinearGradient(0,0,0,H);gr.add
   txt('ALI DI RONDINE',W/2,36,'#c9a34a',10,'center',true);txt('Cronache del Vento',W/2,58,'#fff4d8',20,'center',true);
   const has=!!localStorage.getItem(SAVEKEY);const opts=has?['Continua','Nuova partita']:['Nuova partita'];if(titleSel>=opts.length)titleSel=0;
   opts.forEach((o,i)=>{const sel=i===titleSel;if(sel){ctx.fillStyle='rgba(14,16,30,.7)';ctx.fillRect(W/2-60,150+i*18-11,120,16)}txt((sel?'▶ ':'')+o,W/2,150+i*18,sel?'#ffe9b0':'#c8c0b0',11,'center',sel)});
-  txt('Storia completa · v2.5 Stelle',W/2,H-8,'#8a8090',7.5,'center')}
+  txt('Storia completa · v2.6 Racconti',W/2,H-8,'#8a8090',7.5,'center')}
 
 /* ================= CREAZIONE PERSONAGGIO ================= */
 let creating=false;
