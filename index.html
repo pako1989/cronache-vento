@@ -845,7 +845,8 @@ function fieldUpdate(dt){
 function camera(){const cx=clamp(P.px+8-W/2,0,Math.max(0,M.w*TS-W)),cy=clamp(P.py+8-H/2,0,Math.max(0,M.h*TS-H));return[Math.round(cx+(camShake?(Math.random()-.5)*camShake:0)),Math.round(cy)]}
 const darkC=mk(W,H),dg=darkC.getContext('2d');
 function drawField(){
-  if(OPT.hd&&window.THREE&&window.HD){let ok=false;try{ok=HD.render()}catch(e){console.error(e);OPT.hd=false}if(ok){ctx.drawImage(HD.canvas,0,0,W,H);if(!busy&&!ui.length){panel(4,4,110,14,.55);txt(M.d.name,8,14,'#e8dcc0',8)}return}}
+  const calcioTop=ui.length&&ui[ui.length-1].type==='calcio';
+  if(!calcioTop&&OPT.hd&&window.THREE&&window.HD){let ok=false;try{ok=HD.render()}catch(e){console.error(e);OPT.hd=false}if(ok){ctx.drawImage(HD.canvas,0,0,W,H);if(!busy&&!ui.length){panel(4,4,110,14,.55);txt(M.d.name,8,14,'#e8dcc0',8)}return}}
   const [cx,cy]=camera();const x0=Math.floor(cx/TS),y0=Math.floor(cy/TS);
   for(let y=y0;y<=y0+H/TS+1;y++)for(let x=x0;x<=x0+W/TS+1;x++){if(y<0||x<0||y>=M.h||x>=M.w)continue;ctx.drawImage(tileImg(M.g[y][x],x,y,T),x*TS-cx,y*TS-cy)}
   if(M.id==='fortezza'&&G.flags.fine){const fx=20*16+9-cx,fy=4*16-10-cy;const wv=Math.sin(T*6);ctx.fillStyle='#2f4f8a';ctx.beginPath();ctx.moveTo(fx,fy);for(let i=0;i<=14;i++)ctx.lineTo(fx+i,fy+Math.sin(T*6+i*.5)*1.5);ctx.lineTo(fx+14,fy+10+wv);ctx.lineTo(fx,fy+10);ctx.fill();ctx.fillStyle='#e8e8f0';ctx.fillRect(fx+5,fy+4,4,2)}
@@ -890,6 +891,7 @@ function uiUpdate(dt){const u=ui[ui.length-1];if(!u)return;
     if(u.cur<u.scroll)u.scroll=u.cur;if(u.cur>=u.scroll+u.rows)u.scroll=u.cur-u.rows+1;
     if(hit('a')){const it=u.items[u.cur];if(it&&!it.off){ui.pop();u.res(u.cur)}}else if(hit('b')){ui.pop();u.res(-1)}else if(IN.tap){IN.tap=null;ui.pop();u.res(-1)}}
   else if(u.type==='pk'){pkUpdate(u,dt)}
+  else if(u.type==='calcio'){calcioUpdate(u,dt)}
   else if(u.type==='wm'){wmUpdate(u,dt)}
   else if(u.type==='info'){if(hit('left'))u.page=(u.page+u.pages-1)%u.pages;if(hit('right'))u.page=(u.page+1)%u.pages;if(IN.tap){const t=IN.tap;IN.tap=null;if(u.pages>1&&t.x>W*.66)u.page=(u.page+1)%u.pages;else if(u.pages>1&&t.x<W*.33)u.page=(u.page+u.pages-1)%u.pages;else{ui.pop();u.res()}}if(hit('a')||hit('b')){ui.pop();u.res()}}
 }
@@ -907,6 +909,7 @@ function uiDraw(){for(const u of ui){
     if(u.scroll>0)txt('▲',u.x+u.w-12,u.y+11,'#ffd98a',7);if(u.scroll+u.rows<u.items.length)txt('▼',u.x+u.w-12,u.y+h-3,'#ffd98a',7);
     const it=u.items[u.cur];if(it&&it.d){const lines=wrap(it.d,W-24,8.5);panel(4,H-14-lines.length*10,W-8,10+lines.length*10);lines.forEach((l,i)=>txt(l,10,H-6-lines.length*10+i*10+3,'#d8e0f0',8.5))}}
   else if(u.type==='pk'){pkDraw(u)}
+  else if(u.type==='calcio'){calcioDraw(u)}
   else if(u.type==='wm'){wmDraw(u)}
   else if(u.type==='info'){ctx.fillStyle='rgba(8,10,20,.94)';ctx.fillRect(0,0,W,H);u.draw(u.page);if(u.pages>1)txt('◀ '+(u.page+1)+'/'+u.pages+' ▶',W/2,H-6,'#ffd98a',8,'center')}
 }}
@@ -1828,7 +1831,7 @@ const PERS={
 };
 function applyPers(){for(const k in PERS){if(G&&G.flags&&G.flags['pers_'+k]&&CH[k]&&CH[k].skills&&!CH[k].skills.includes(PERS[k].sk))CH[k].skills.push(PERS[k].sk)}}
 function persDisp(){return Object.keys(PERS).filter(k=>G.stars.includes(k)&&G.flags.cap6end&&!G.flags['pers_'+k])}
-async function locanda(){const np=persDisp().length;const NP=!!G.flags.ending;const c=await ask('Locanda del Vento',['Nuovi arrivi','Storie personali ('+np+')','Sfida ai rigori','Duelli tra Stelle','Restauri della fortezza','Arena','Capitoli delle Stelle'].concat(NP?['Racconti del dopo','Sfide segrete','Carovana','Nuovo viaggio+']:[]).concat(['Esci']));if(c===0)return locandaArrivi();if(c===2)return rigori();if(c===3)return duelli();if(c===4)return restauri();if(c===5)return arena();if(c===6)return menuStelleCap();if(NP&&c===7)return racconti();if(NP&&c===8)return segrete();if(NP&&c===9)return carovana();if(NP&&c===10)return ngPlus();if(c>=(NP?11:7))return;if(c===1){if(!np)return say('rosaspina',G.flags.cap6end?'Nessuno ha niente da raccontarti, per ora.':'Le storie vengono fuori dopo l\'assedio. Aspetta.');
+async function locanda(){const np=persDisp().length;const NP=!!G.flags.ending;const c=await ask('Locanda del Vento',['Nuovi arrivi','Storie personali ('+np+')','Sfida ai rigori','Duelli tra Stelle','Restauri della fortezza','Arena','Capitoli delle Stelle'].concat(NP?['Racconti del dopo','Sfide segrete','Carovana','Nuovo viaggio+']:[]).concat(['Amichevole di calcio','Esci']));if(c===0)return locandaArrivi();if(c===2)return rigori();if(c===3)return duelli();if(c===4)return restauri();if(c===5)return arena();if(c===6)return menuStelleCap();if(NP&&c===7)return racconti();if(NP&&c===8)return segrete();if(NP&&c===9)return carovana();if(NP&&c===10)return ngPlus();if(c===(NP?11:7))return amichevole();if(c>=(NP?12:8))return;if(c===1){if(!np)return say('rosaspina',G.flags.cap6end?'Nessuno ha niente da raccontarti, per ora.':'Le storie vengono fuori dopo l\'assedio. Aspetta.');
   const av=persDisp();const k=await list('Storie personali',av.map(x=>({l:CH[x].name,r:PERS[x].t})).concat([{l:'Indietro'}]),{w:220});if(k<0||k===av.length)return;const id=av[k];await PERS[id].run();
   G.flags['pers_'+id]=1;applyPers();await heart(id,2);await toast(CH[id].name+' impara: '+SK[PERS[id].sk].n);saveGame()}}
 
@@ -2158,6 +2161,10 @@ async function racconti(){
  }
 }
 
+async function amichevole(){await say('rosaspina','Amichevole in piazza: Rondine contro i Lupi del Borgo. Cinque contro cinque, 75 secondi. Tu sei l\'attaccante con la gialla sopra la testa. Tieni premuto A per caricare il tiro, B per passare.');
+ const r=await partita({home:{id:'rondine',name:'Rondine FC',short:'RON',colors:{shirt:0x1d3f8f,shirt2:0xf2f2f2,shorts:0xf2f2f2,socks:0x1d3f8f,gk:0xf5c400},pattern:'sash',stars:3},away:{id:'lupi'},sec:75,seed:(Date.now()/1000|0)%9999,names:[null,null,null,null,G.hero.name]});
+ if(r.forfeit)return say('rosaspina','Abbandonare in piazza? Va bene, ma il Borgo ricorda.');
+ await narr((r.win?'VITTORIA ':r.draw?'PAREGGIO ':'SCONFITTA ')+r.score[0]+'-'+r.score[1]+(r.win?'\n+60 fiorini':''));if(r.win){G.gold+=60;saveGame()}}
 /* ===== SFIDE SEGRETE ===== */
 const SECB=[
  {k:'custode',n:'Il Custode Senza Nome',lk:'ombra',need:()=>ecoCount()>=14,hint:'Ascolta tutti i 14 echi.',w:['spada','botta'],mul:1.0,pre:['Una figura fra le lanterne spente. Non ha volto: ha solo la tua stessa postura.','«Hai ascoltato tutti gli echi. Ora ascolta me: ero uno dei Sette. Il vento mi ha dimenticato. Tu no.»'],post:'«Ricordami. Basta questo. Ricordami per intero.»',sk:{n:'Silenzio dei Sette',ch:.35}},
@@ -2392,6 +2399,8 @@ window.__dbg={get G(){return G},get M(){return M},get ui(){return ui},get B(){re
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <script type="module">import * as T from './three.module.min.js';window.THREE=T;</script>
+<script src="pca.js"></script>
+<script src="calcio.js"></script>
 <script src="hd2d.js"></script>
 </body>
 </html>
